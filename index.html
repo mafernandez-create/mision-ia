@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión IA: curso de introducción</title>
+<meta name="claude:search" content="Curso interactivo de introducción a la inteligencia artificial para un estudiante de bachillerato tecnológico, en diez sesiones de veinte minutos. Se recorre como el mapa de un videojuego, con quizzes, tarjetas de repaso espaciado, retos con IA y progreso guardado. Incluye técnicas de estudio basadas en evidencia, verificación de fuentes, IA en ingeniería mecánica y uso responsable.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compañero de equipo que habla claro a un chaval de 16 años; cercano, nunca infantil.
+   IDEA: el mapa de campaña de un videojuego dibujado como plano de ingeniero (blueprint).
+   PICTURE: ruta de 10 niveles sobre cuadrícula, con montañas, engranaje y árboles; los niveles se encienden al completarse.
+   COLOUR and TYPE: azul plano #0d3a6b, lima de XP #b6f02a, coral de aviso #ff6b4a; Chakra Petch + Atkinson Hyperlegible.
+   LAYOUT: banda-mapa a todo ancho, barra de progreso, tarjetas de nivel; cada sesión es una columna de lectura de 70 caracteres. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08182b);--ink:light-dark(#0c1a2b,#e8f0fa);--mut:light-dark(#4a5b70,#9fb3c9);--card:light-dark(#f2f6fb,#0f2440);--line:light-dark(#d5e0ec,#1f3a5c);--bp:#0d3a6b;--bp2:#0a2f57;--xp:#b6f02a;--xpink:#1d2a05;--warn:#ff6b4a;--ok:light-dark(#2f7d16,#9be05a);--bad:light-dark(#c2361a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nav a,.btn,.lvl b,.xp{font-family:"Chakra Petch",system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:28px 0 8px}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.read{max-width:720px}
+.top{background:var(--bp);color:#eaf3ff;position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff22}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px max(5vw,16px)}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav a{padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;min-height:44px;display:flex;align-items:center}
+.nav a[aria-current]{background:#ffffff1f}
+.xp{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.xpbar{width:120px;height:10px;border-radius:6px;background:#ffffff26;overflow:hidden}.xpbar i{display:block;height:100%;background:var(--xp);width:0;transition:width .6s}
+.hero{background:var(--bp);color:#eaf3ff;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:32px 32px}
+.hero p{max-width:640px;color:#c7d9ef;margin:0}
+.map{width:100%;height:auto;display:block;margin-top:22px}
+.map .node{cursor:pointer}.map .node:focus{outline:none}.map .node:focus circle.r{stroke:#fff;stroke-width:4}
+.map text{font-family:"Chakra Petch",sans-serif;font-weight:700}
+@keyframes pulse{0%,100%{r:30}50%{r:36}}
+.map .next circle.halo{animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.map .next circle.halo{animation:none}.xpbar i{transition:none}}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;color:#c7d9ef;font-size:16px}.stats b{color:#fff;font-size:22px;font-family:"Chakra Petch"}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.lvl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.lvl:hover,.lvl:focus-visible{border-color:var(--bp);outline:none;box-shadow:0 0 0 3px #0d3a6b33}
+.lvl b{font-size:19px;line-height:1.2}.lvl small{color:var(--mut);font-size:15px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mut)}
+.done .tag{color:var(--ok)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.box.tec{border-left:6px solid var(--xp)}
+.box.warn{border-left:6px solid var(--warn)}
+.box h3{margin-top:0}
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-size:16px;font-weight:700;cursor:pointer;background:var(--bp);color:#fff}
+.btn.xpb{background:var(--xp);color:var(--xpink)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shead{background:var(--bp);color:#eaf3ff}
+.shead .meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:#c7d9ef;font-size:16px;margin-top:10px}
+.plan{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:14px;max-width:720px}
+.plan span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#c7d9ef;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.timer{font-family:"Chakra Petch";font-size:22px;font-weight:700;color:var(--xp);min-width:70px}
+.prompt{background:light-dark(#0c1a2b,#020b16);color:#d8ffe0;border-radius:12px;padding:14px 16px;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.q{margin:18px 0 6px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:light-dark(#eefbe4,#16310d)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fff0ec,#3a1710)}
+.fb{font-size:16px;margin:6px 0 0;color:var(--mut)}
+textarea{width:100%;min-height:110px;font:16px/1.5 inherit;font-family:inherit;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.warm details{border-top:1px solid var(--line);padding:10px 0}.warm summary{cursor:pointer;font-weight:700;min-height:28px}
+.flash{background:var(--bp);color:#eaf3ff;border-radius:18px;padding:clamp(22px,4vw,40px);min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:720px;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:28px 28px}
+.flash .fq{font-size:clamp(20px,2.6vw,26px);font-family:"Chakra Petch";line-height:1.25}
+.flash .fa{color:var(--xp);font-size:18px}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:720px;margin:16px 0}
+.boxes div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:14px;color:var(--mut)}.boxes b{display:block;font-size:22px;color:var(--ink);font-family:"Chakra Petch"}
+.src li{margin:8px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--xp);color:var(--xpink);font-weight:700;padding:12px 20px;border-radius:12px;font-family:"Chakra Petch";opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+.toast.on{opacity:1}
+.foot{color:var(--mut);font-size:15px;border-top:1px solid var(--line)}
+html{scroll-padding-top:80px}
+@media(max-width:600px){.top .wrap{gap:0 8px;flex-wrap:nowrap}.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav a{padding:8px;font-size:15px;flex:none}#lvlName,.xpbar{display:none}.xpbar{width:70px}.boxes{grid-template-columns:repeat(5,minmax(0,1fr))}.boxes div{padding:6px 2px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <nav class="nav" aria-label="Secciones">
+    <a href="#mapa">Mapa</a><a href="#repaso">Repaso</a><a href="#guia">Cómo funciona</a><a href="#fuentes">Fuentes</a>
+  </nav>
+  <div class="xp" title="Puntos de experiencia"><span id="lvlName">Nivel 1</span><span class="xpbar"><i id="xpFill"></i></span><span id="xpNum">0 XP</span></div>
+</div></header>
+<main id="app"><div class="band">Cargando la misión…</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ======================= CONTENIDO ======================= */
+const S=[
+{t:"¿Qué es la IA (y qué no es)?",z:"Fundamentos",tec:["Practicar recordando, no releyendo","Intentar recordar algo (aunque falles) fija la memoria mucho mejor que volver a leerlo. Se llama práctica de recuperación y es de las técnicas con más evidencia (Roediger y Karpicke, 2006; Dunlosky y col., 2013). Por eso cada sesión empieza con un calentamiento de preguntas y acaba con un quiz. Hoy, además, empezamos con una pregunta antes de saber la respuesta: equivocarte primero también ayuda a aprender después (efecto pretest)."],
+pre:"Antes de leer nada: escribe en una frase qué crees que es la inteligencia artificial. No pasa nada si no lo sabes, el intento ya cuenta.",
+b:[["Una definición que sirve","Llamamos inteligencia artificial a los sistemas informáticos que hacen tareas que asociamos con la inteligencia humana: reconocer una imagen, entender una frase, jugar, predecir o planificar. El término nació en 1956, en un taller de verano en Dartmouth (EE. UU.). La clave moderna es que muchos de estos sistemas <b>no se programan regla a regla</b>: <b>aprenden patrones a partir de datos</b>."],
+["Tres muñecas rusas","<ul><li><b>IA</b>: el campo entero, incluidas reglas escritas a mano (como el «cerebro» de muchos enemigos de videojuego, que siguen un guion).</li><li><b>Aprendizaje automático</b> (machine learning): sistemas que mejoran con ejemplos.</li><li><b>Aprendizaje profundo</b> (deep learning): aprendizaje automático con redes neuronales de muchas capas. Es lo que hay detrás de ChatGPT, Claude, Gemini o del reconocimiento de imágenes.</li></ul>"],
+["Ejemplos que ya conoces","<ul><li><b>Videojuegos</b>: en 2022, la IA GT Sophy de Sony aprendió a conducir en Gran Turismo jugando millones de vueltas y ganó a pilotos campeones (publicado en <i>Nature</i>).</li><li><b>Naturaleza</b>: la app Merlin, del Laboratorio de Ornitología de Cornell, identifica aves por su canto o una foto.</li><li><b>Deporte</b>: sistemas de visión por ordenador siguen el balón y a los jugadores para analizar el partido.</li><li><b>Ingeniería</b>: programas de diseño proponen piezas más ligeras y resistentes (lo veremos en la sesión 6).</li></ul>"],
+["Lo que la IA NO es","No piensa como tú, no «sabe» que existe y no tiene intenciones. Es muy buena encontrando patrones en aquello con lo que se ha entrenado, y puede fallar de formas raras fuera de eso. Quédate con esta idea: <b>la IA es una herramienta potentísima, no un oráculo</b>."]],
+reto:["Pide a una IA que te explique la diferencia entre IA, aprendizaje automático y aprendizaje profundo usando un ejemplo de videojuegos. Luego compara con lo que has leído aquí: ¿coincide?","Eres un profesor de tecnología para un alumno de 1º de Bachillerato. Explícame en menos de 150 palabras la diferencia entre inteligencia artificial, aprendizaje automático y aprendizaje profundo, usando como ejemplo los enemigos de un videojuego. Termina con una pregunta para comprobar si lo he entendido."],
+quiz:[["¿Qué distingue al aprendizaje automático de un programa clásico?",["Que es más rápido","Que aprende patrones a partir de ejemplos en lugar de seguir solo reglas escritas a mano","Que funciona sin electricidad","Que siempre acierta"],1,"Exacto: el sistema ajusta su comportamiento con datos. Por eso la calidad de los datos importa tanto."],
+["Un enemigo de videojuego que sigue siempre el mismo patrón de patrulla programado a mano es…",["IA basada en reglas","Aprendizaje profundo","Un modelo de lenguaje","Visión por ordenador"],0,"Es IA clásica: reglas fijas escritas por el programador, sin aprender de datos."],
+["¿Qué frase describe mejor la IA actual?",["Entiende el mundo igual que una persona","Es una herramienta que detecta patrones y puede fallar fuera de lo que conoce","Nunca se equivoca si la pregunta es clara","Tiene opiniones propias"],1,"Muy bien. Esta idea te protegerá en las sesiones de verificación."]],
+cards:[["¿Qué es el aprendizaje automático?","Sistemas que aprenden patrones a partir de datos/ejemplos en vez de seguir solo reglas escritas a mano."],["IA ⊃ ? ⊃ ?","IA ⊃ aprendizaje automático ⊃ aprendizaje profundo (redes neuronales de muchas capas)."],["Ejemplo de IA que aprendió jugando a un videojuego","GT Sophy (Sony), que aprendió a correr en Gran Turismo y ganó a pilotos campeones (Nature, 2022)."]],
+more:[["Elements of AI (curso gratis, en español)","https://www.elementsofai.com/es/"],["GT Sophy, Sony AI","https://www.gran-turismo.com/es/gran-turismo-sophy/"]]},
+
+{t:"Cómo aprende una máquina",z:"Fundamentos",tec:["Repaso espaciado","Repasar en varias sesiones separadas funciona mucho mejor que concentrarlo todo en un atracón la víspera del examen (Cepeda y col., 2006, revisión de cientos de experimentos). La pestaña <b>Repaso</b> de este curso usa cajas de Leitner: las tarjetas que aciertas vuelven cada vez más tarde; las que fallas, pronto. Úsala 5 minutos los días que no toque sesión."],
+b:[["Datos, modelo, entrenamiento","Imagina que quieres que un programa distinga un águila de una cigüeña. Le das miles de fotos <b>etiquetadas</b>. El modelo hace una predicción, compara con la etiqueta, mide el error y ajusta millones de pequeños números (parámetros) para equivocarse menos. Repite esto millones de veces: eso es <b>entrenar</b>. Después se prueba con fotos que <b>nunca ha visto</b>, para comprobar que ha aprendido y no memorizado."],
+["Tres formas de aprender","<ul><li><b>Supervisado</b>: ejemplos con la respuesta correcta (fotos etiquetadas, cantos de pájaro identificados por expertos, como en Merlin).</li><li><b>No supervisado</b>: busca grupos parecidos sin etiquetas (por ejemplo, tipos de jugadores según cómo juegan).</li><li><b>Por refuerzo</b>: prueba acciones y recibe premio o castigo. Así aprendieron AlphaGo o GT Sophy, y así se entrenan muchos robots para caminar.</li></ul>"],
+["El caso del lobo y la nieve","En un experimento famoso (Ribeiro y col., 2016), un clasificador distinguía «husky» de «lobo» bastante bien… pero al investigarlo vieron que se fijaba en <b>si había nieve en el fondo</b>, no en el animal. Los datos de entrenamiento tenían lobos casi siempre en la nieve. Lección: <b>la IA aprende lo que hay en los datos, incluidos sus defectos</b>. Esto se llama sesgo."],
+["Para un ingeniero","Este proceso es pura optimización: minimizar una función de error, igual que en ingeniería minimizas peso o coste respetando restricciones. Las matemáticas de Bachillerato (derivadas, vectores, matrices, estadística) son exactamente las herramientas que usa la IA por dentro."]],
+reto:["Entra en Teachable Machine (de Google, gratis, funciona en el navegador) y entrena un modelo que distinga dos cosas con la webcam: por ejemplo, tu mano abierta y tu puño, o dos peluches de animales. Después intenta engañarlo cambiando el fondo. ¿Pasa lo del lobo y la nieve?","(No hace falta prompt: ve a teachablemachine.withgoogle.com → Proyecto de imagen. Crea dos clases, graba unos 50 ejemplos de cada una y pulsa Entrenar.)"],
+quiz:[["¿Por qué se prueba un modelo con datos que no ha visto durante el entrenamiento?",["Para que vaya más rápido","Para comprobar que generaliza y no solo ha memorizado","Porque los datos de entrenamiento se borran","No se hace"],1,"Eso es: un modelo que solo memoriza falla en el mundo real (se llama sobreajuste)."],
+["Un robot que aprende a andar a base de caerse y recibir «puntos» cuando avanza usa aprendizaje…",["supervisado","no supervisado","por refuerzo","por imitación de textos"],2,"Correcto: prueba, error y recompensa."],
+["¿Qué enseña el caso del husky y el lobo?",["Que los huskies son lobos","Que la IA puede aprender un atajo equivocado si los datos tienen sesgos","Que la nieve confunde a las cámaras","Que hay que usar fotos en blanco y negro"],1,"Exacto. Revisar los datos es parte del trabajo del ingeniero."]],
+cards:[["¿Qué significa «entrenar» un modelo?","Ajustar sus parámetros repetidamente para reducir el error entre sus predicciones y las respuestas correctas."],["Supervisado, no supervisado y por refuerzo: ¿cuál usa premios?","Por refuerzo (prueba acciones y recibe recompensa o castigo)."],["¿Qué es un sesgo en los datos?","Un defecto o desequilibrio en los datos que el modelo aprende como si fuera una regla (ej.: lobo = nieve)."]],
+more:[["Teachable Machine","https://teachablemachine.withgoogle.com/"],["Merlin Bird ID (Cornell)","https://merlin.allaboutbirds.org/"]]},
+
+{t:"IA generativa: cómo «habla» un chatbot",z:"Fundamentos",tec:["Explícatelo a ti mismo","La autoexplicación y la elaboración consisten en preguntarte «¿por qué es así?» y «¿cómo se relaciona con lo que ya sé?». Dunlosky y col. (2013) las sitúan como técnicas de utilidad moderada, mucho mejores que subrayar o releer. Al final de cada sesión tienes un cuadro para explicar con tus palabras: úsalo de verdad, sin copiar."],
+b:[["Predecir la siguiente palabra","Un modelo de lenguaje (LLM) como ChatGPT, Claude o Gemini se entrena con cantidades enormes de texto para una tarea aparentemente simple: <b>predecir el siguiente trozo de texto</b> (token). Hacerlo bien a gran escala obliga al modelo a captar gramática, datos, estilos y hasta cierto razonamiento. Después se ajusta con ayuda de personas para que responda de forma útil y segura."],
+["El motor: el transformer","Casi todos los modelos actuales usan la arquitectura <i>transformer</i> (Vaswani y col., 2017). Su idea central, la <b>atención</b>, permite que cada palabra «mire» a todas las demás para decidir qué es relevante. Algo parecido a cómo en un partido miras a todos los jugadores, pero prestas más atención al que tiene el balón."],
+["Por qué a veces se inventa cosas","El modelo genera texto <b>plausible</b>, no necesariamente <b>verdadero</b>. Si no tiene el dato, puede rellenar el hueco con algo que suena perfecto: una cita, una fecha o un libro que no existen. Se llama <b>alucinación</b>. En 2023, un abogado de Nueva York presentó ante un juez sentencias inventadas por ChatGPT y fue sancionado. Por eso la sesión 5 va entera de verificar."],
+["Más allá del texto","La IA generativa también crea imágenes, música, vídeo, voces, código y modelos 3D. Para un futuro ingeniero, la más útil suele ser la de <b>código</b>: escribir pequeños programas en Python para calcular, simular o analizar datos de un sensor."]],
+reto:["Haz que una IA se equivoque a propósito para ver una alucinación, y luego pídele que reconozca sus límites.","Dame tres libros publicados sobre la historia de los videojuegos en España, con autor, año y editorial. Después dime, para cada uno, cuánta seguridad tienes de que existe y cómo podría comprobarlo yo."],
+quiz:[["¿Cuál es la tarea básica con la que se entrena un modelo de lenguaje?",["Buscar en Google","Predecir el siguiente trozo de texto","Copiar respuestas de una base de datos","Traducir solo del inglés"],1,"Sí. De esa tarea sencilla, a gran escala, salen capacidades sorprendentes."],
+["Una «alucinación» de la IA es…",["Un error de pantalla","Una respuesta inventada que suena convincente","Un virus","Una imagen generada"],1,"Exacto. Suena bien no significa que sea verdad."],
+["¿Cómo se llama la arquitectura en la que se basan casi todos los chatbots actuales?",["Transformer","Turbina","Perceptrón simple","Árbol de decisión"],0,"Correcto: transformer, con su mecanismo de atención (2017)."]],
+cards:[["¿Qué hace un LLM, en una frase?","Predice el siguiente token (trozo de texto) a partir de todo lo anterior."],["¿Qué es una alucinación?","Contenido inventado por la IA que suena verosímil pero es falso (citas, datos, libros…)."],["¿Qué idea central tiene el transformer?","La atención: cada palabra pondera la relevancia de todas las demás."]],
+more:[["Vídeo: Transformers explicados visualmente (3Blue1Brown, subtítulos en español)","https://www.3blue1brown.com/lessons/gpt"]]},
+
+{t:"Prompts que funcionan: la IA como entrenador",z:"Herramientas",tec:["La IA como examinador, no como chuleta","Un estudio publicado en PNAS (Bastani y col., 2025) con alumnos de secundaria de matemáticas encontró que usar un chatbot sin límites para hacer ejercicios mejoraba la práctica… pero empeoraba el examen posterior sin IA, porque copiaban la respuesta. Con una versión «tutor» que daba pistas en vez de soluciones, ese daño casi desaparecía. Moraleja: pídele que te <b>pregunte</b>, no que te <b>resuelva</b>."],
+b:[["La fórmula RCTF","Un buen prompt suele tener cuatro piezas:<ul><li><b>R</b>ol: «Actúa como profesor de física de Bachillerato».</li><li><b>C</b>ontexto: «Estoy en 1º, estudio cinemática, me cuesta el MRUA».</li><li><b>T</b>area: «Hazme 5 preguntas de dificultad creciente, de una en una».</li><li><b>F</b>ormato: «Espera mi respuesta antes de corregir y dame solo una pista si fallo».</li></ul>"],
+["Itera como en un taller","El primer resultado casi nunca es el mejor. Trabaja como con un prototipo: prueba, mira qué falla y ajusta. «Más corto», «con un ejemplo de fútbol», «explícalo como si tuviera 12 años», «ahora con las ecuaciones»."],
+["Cinco usos muy potentes para estudiar","<ul><li><b>Generador de preguntas</b> sobre tus apuntes (práctica de recuperación).</li><li><b>Explicador alternativo</b> cuando no entiendes al profe o al libro.</li><li><b>Corrector socrático</b>: le explicas tú y te señala huecos.</li><li><b>Planificador</b>: reparte el temario en sesiones espaciadas hasta el examen.</li><li><b>Compañero de programación</b> para tus primeros scripts en Python.</li></ul>"],
+["Lo que no debes pedirle","Que te haga los deberes para entregar, que escriba por ti un trabajo evaluado o que «confirme» algo que no puedes verificar. Además de las normas de tu instituto, te estarías quitando justo el entrenamiento que necesitas para la carrera."]],
+reto:["Pega este prompt con un tema que estés dando ahora en física o matemáticas y haz el examen que te prepare. Apunta cuántas aciertas.","Actúa como mi entrenador de estudio de [física / matemáticas] de 1º de Bachillerato. El tema es [tema]. Hazme 5 preguntas de dificultad creciente, de una en una. Espera mi respuesta antes de seguir. Si fallo, no me des la solución: dame una pista y deja que lo intente otra vez. Al final, dime qué conceptos debo repasar."],
+quiz:[["Según el estudio de PNAS (2025), ¿qué uso de la IA perjudicó el aprendizaje?",["Usarla como tutor con pistas","Usarla sin límites para obtener las respuestas de los ejercicios","Usarla para hacer preguntas","No usarla"],1,"Exacto: copiar respuestas mejora la práctica pero empeora lo que aprendes."],
+["En RCTF, la «F» se refiere a…",["Fuente","Formato de la respuesta","Fecha","Física"],1,"Sí: cómo quieres que te responda (longitud, pasos, de una en una…)."],
+["¿Cuál de estos prompts aprovecha mejor la práctica de recuperación?",["Resúmeme el tema 3","Hazme preguntas del tema 3 y corrígeme sin darme la solución a la primera","Escríbeme la redacción","Dime si mis apuntes están bien"],1,"Correcto: te obliga a recordar."]],
+cards:[["¿Qué significa RCTF?","Rol, Contexto, Tarea, Formato."],["¿Cómo usar la IA para aprender más (y no menos)?","Que te pregunte y te dé pistas, no que te dé las soluciones (Bastani y col., PNAS 2025)."],["Tres usos de la IA para estudiar","Generar preguntas, explicar de otra forma, planificar repasos espaciados (y corregir tu explicación)."]],
+more:[["Guía de prompts de Anthropic (inglés)","https://docs.anthropic.com/es/docs/build-with-claude/prompt-engineering/overview"],["Estudio Bastani y col., PNAS 2025","https://doi.org/10.1073/pnas.2422633122"]]},
+
+{t:"Detective de fuentes: verificar lo que dice la IA",z:"Herramientas",tec:["Lectura lateral","Investigadores de Stanford (Wineburg y McGrew) compararon a verificadores profesionales con historiadores y universitarios. Los verificadores acertaban más y más rápido porque <b>salían de la página</b> y abrían otras pestañas para ver qué decían otras fuentes sobre ella, en vez de leerla a fondo. Eso es leer en lateral, y es la habilidad número uno en la era de la IA."],
+b:[["Método SIFT (4 pasos)","Propuesto por el investigador Mike Caulfield:<ul><li><b>S</b>top: para. ¿Te ha provocado una emoción fuerte? Sospecha.</li><li><b>I</b>nvestiga la fuente: ¿quién lo dice y qué interés tiene?</li><li><b>F</b>ind (busca) otras coberturas: ¿lo dicen fuentes fiables independientes?</li><li><b>T</b>raza al origen: llega al estudio, dato o documento original.</li></ul>"],
+["Pirámide de fiabilidad","<ul><li><b>Arriba</b>: artículos científicos revisados por pares, organismos oficiales (INE, AEMET, ESA, NASA, OMS), normas técnicas, libros de texto universitarios.</li><li><b>Medio</b>: prensa de calidad, divulgadores con fuentes citadas, Wikipedia (útil para empezar, sigue sus referencias).</li><li><b>Abajo</b>: redes sociales, foros, vídeos sin fuentes… y la respuesta de un chatbot sin enlaces comprobables.</li></ul>"],
+["Cómo verificar una respuesta de IA","<ol><li>Pide fuentes concretas (enlace, autor, año).</li><li><b>Abre cada enlace</b>: ¿existe? ¿dice realmente eso?</li><li>Busca la cita en Google Académico o Dialnet.</li><li>Contrasta datos numéricos con la fuente original.</li><li>Para bulos e imágenes virales, mira verificadores españoles como Maldita.es, Newtral o EFE Verifica.</li></ol>"],
+["Imágenes y vídeos","Hoy cualquier imagen puede ser generada. Busca la imagen a la inversa (Google Lens, TinEye), mira si medios fiables la publican y desconfía de vídeos sin origen claro. Algunas herramientas marcan el contenido generado (marcas de agua, credenciales de contenido), pero no todas."]],
+reto:["Pídele a una IA tres datos con fuente sobre la velocidad máxima de un guepardo y verifica cada fuente con lectura lateral. ¿Cuántas existen y dicen lo mismo?","¿Cuál es la velocidad máxima medida de un guepardo? Dame la cifra, el estudio o fuente original con autor, año y enlace, y explica cómo se midió. Si no estás seguro de algún dato, dilo claramente."],
+quiz:[["¿Qué hacen los verificadores profesionales que los demás no?",["Leen la página entera muy despacio","Salen de la página y comprueban qué dicen otras fuentes (lectura lateral)","Confían en el diseño de la web","Miran solo la fecha"],1,"Correcto: leer en lateral es más rápido y fiable."],
+["Una IA te da una cita de un artículo científico. ¿Qué haces?",["La copio en el trabajo","Busco el artículo en Google Académico y compruebo que existe y dice eso","Le pregunto a la misma IA si está segura","Nada, las IA no inventan citas"],1,"Exacto. Preguntar a la misma IA no es verificar."],
+["¿Qué significa la T de SIFT?",["Traducir","Trazar la afirmación hasta su origen","Tuitear","Tiempo"],1,"Sí: llegar a la fuente original."]],
+cards:[["¿Qué es la lectura lateral?","Salir de la página y abrir otras fuentes para comprobar quién la publica y qué dicen otros sobre ella."],["Los 4 pasos de SIFT","Stop, Investigar la fuente, Buscar otras coberturas, Trazar al origen."],["Dos verificadores de bulos en España","Maldita.es, Newtral (también EFE Verifica)."]],
+more:[["Maldita.es","https://maldita.es/"],["Google Académico","https://scholar.google.es/"],["Dialnet","https://dialnet.unirioja.es/"]]},
+
+{t:"IA para ingenieros mecánicos (I): diseñar",z:"Ingeniería",tec:["Práctica intercalada","Mezclar tipos de problemas en una misma sesión (en vez de 20 del mismo tipo seguidos) cuesta más pero enseña a elegir el método correcto. En un experimento con matemáticas, quienes intercalaron problemas sacaron el doble en el examen final (Rohrer y Taylor, 2007). Cuando practiques física, mezcla cinemática, dinámica y energía."],
+b:[["Diseño generativo","En CAD clásico, tú dibujas la pieza. En <b>diseño generativo</b>, tú defines el problema: dónde se apoya, qué cargas soporta, de qué material es, cómo se fabricará y qué no puede ocupar. El software genera y evalúa cientos de alternativas y te propone las mejores. Autodesk Fusion, Siemens NX o PTC Creo incluyen estas funciones."],
+["Un caso real","General Motors y Autodesk rediseñaron un soporte de cinturón de seguridad con diseño generativo: pasaron de 8 piezas a 1, un 40 % más ligera y un 20 % más resistente, fabricada con impresión 3D en metal. Menos peso en un coche significa menos consumo; en un avión, aún más. Las formas resultantes parecen huesos o ramas: la naturaleza lleva millones de años optimizando estructuras."],
+["Optimización topológica y simulación","Por debajo hay herramientas que estudiarás en la carrera: <b>optimización topológica</b> (quitar material donde no trabaja) y <b>simulación por elementos finitos</b> (FEA), que calcula tensiones y deformaciones. La IA acelera estas simulaciones con <b>modelos sustitutos</b> entrenados con miles de simulaciones previas, que dan una respuesta aproximada en segundos."],
+["Lo que no cambia","La IA propone, <b>el ingeniero decide y firma</b>. Hay que entender la física para saber si una propuesta tiene sentido, si se puede fabricar, cuánto cuesta y si cumple la normativa. Un buen ingeniero con IA es mucho más productivo; sin fundamentos, no sabría ver un error peligroso."]],
+reto:["Autodesk Fusion es gratis para estudiantes. Pide a una IA un plan de 3 pasos para modelar tu primera pieza (por ejemplo, un soporte para el móvil en la bici) y, si te animas, crea la cuenta educativa.","Soy alumno de 1º de Bachillerato tecnológico y nunca he usado CAD. Quiero diseñar en Autodesk Fusion un soporte de móvil para el manillar de una bici. Dame un plan de aprendizaje en 3 sesiones de 20 minutos, con las herramientas exactas que debo aprender en cada una y un tutorial oficial para cada paso."],
+quiz:[["En diseño generativo, ¿qué aporta el ingeniero?",["La forma final dibujada a mano","Los objetivos y restricciones: cargas, apoyos, material, fabricación","Nada, todo lo hace la IA","Solo el color"],1,"Correcto: define el problema y evalúa las soluciones."],
+["El soporte de GM rediseñado pasó de 8 piezas a…",["4","1","12","8"],1,"Una sola pieza, más ligera y más resistente."],
+["¿Para qué sirve un modelo sustituto en simulación?",["Para sustituir al ingeniero","Para obtener en segundos una estimación de lo que daría una simulación larga","Para dibujar planos","Para imprimir en 3D"],1,"Exacto: acelera la exploración de diseños."]],
+cards:[["Diseño generativo, en una frase","Defines objetivos y restricciones; el software genera y evalúa muchas alternativas de diseño."],["¿Qué es la optimización topológica?","Quitar material donde no trabaja para obtener la pieza más ligera que cumple las cargas."],["¿Qué es FEA?","Análisis por elementos finitos: simulación de tensiones y deformaciones en una pieza."]],
+more:[["Diseño generativo en Autodesk Fusion","https://www.autodesk.com/solutions/generative-design-ai-software"],["Fusion gratis para educación","https://www.autodesk.com/education/edu-software/overview"]]},
+
+{t:"IA para ingenieros mecánicos (II): robots, máquinas y deporte",z:"Ingeniería",tec:["Ejemplos resueltos + dibujo","Cuando empiezas un tema, estudiar ejemplos resueltos paso a paso antes de hacer problemas solos ayuda mucho (efecto del ejemplo resuelto). Combínalo con dibujar: hacer un esquema de fuerzas o un diagrama de bloques además de leer el texto activa dos vías de memoria (codificación dual). Pide a la IA ejemplos resueltos, pero haz tú los diagramas."],
+b:[["Robótica","Los robots industriales llevan décadas en las fábricas, pero con IA ganan <b>percepción</b> (ver piezas desordenadas y cogerlas) y <b>adaptación</b>. Muchos robots con patas aprenden a caminar en simulación con aprendizaje por refuerzo y luego pasan al mundo real. Si te gusta, la robótica es el punto de encuentro perfecto entre mecánica, electrónica y programación."],
+["Mantenimiento predictivo","Una turbina, un tren o un aerogenerador llevan sensores de vibración y temperatura. Un modelo aprende cómo «suena» la máquina sana y avisa cuando algo empieza a cambiar, <b>antes de que se rompa</b>. Esto ahorra dinero y evita accidentes. Es uno de los usos de IA más extendidos en la industria mecánica."],
+["Gemelos digitales","Un gemelo digital es una copia virtual de una máquina real que se alimenta con sus datos en tiempo real. Permite probar cambios sin parar la fábrica. Si juegas a simuladores, ya entiendes la idea: un mundo virtual fiel al real donde equivocarse es gratis."],
+["Deporte e ingeniería","En la Fórmula 1 se combinan simulación aerodinámica (CFD), túnel de viento y análisis de datos de cientos de sensores del coche. En el ciclismo y el running, el diseño de bicis, cascos y zapatillas usa simulación y datos de sensores. Y los relojes deportivos estiman tu carga de entrenamiento con modelos aprendidos de miles de deportistas."]],
+reto:["Elige una máquina o deporte que te guste y pide a la IA que te explique qué sensores llevaría y qué podría predecir un modelo. Luego dibuja tú el diagrama de bloques: sensor → datos → modelo → decisión.","Explícame, como a un estudiante que quiere estudiar ingeniería mecánica, cómo funcionaría un sistema de mantenimiento predictivo para [la cadena de una bici de montaña / un aerogenerador / una escalera mecánica]. Indica qué sensores usaría, qué datos mediría, qué aprendería el modelo y qué decisión tomaría. Usa una lista de pasos."],
+quiz:[["El mantenimiento predictivo sirve para…",["Reparar una máquina cuando ya se ha roto","Detectar señales de avería antes de que ocurra","Diseñar la máquina","Pintar la máquina"],1,"Exacto: anticiparse ahorra costes y evita accidentes."],
+["Un gemelo digital es…",["Un robot idéntico","Una copia virtual de una máquina real alimentada con sus datos","Un videojuego cualquiera","Un plano en papel"],1,"Correcto."],
+["¿Dónde suelen aprender a caminar muchos robots con patas antes de probarlo en el mundo real?",["En simulación, con aprendizaje por refuerzo","Leyendo libros","Copiando a humanos en vídeo exclusivamente","No aprenden, se programan siempre a mano"],0,"Sí: simular millones de caídas es barato; en la realidad, no."]],
+cards:[["¿Qué es el mantenimiento predictivo?","Usar datos de sensores y modelos para anticipar averías antes de que ocurran."],["¿Qué es un gemelo digital?","Una réplica virtual de un sistema real que se actualiza con sus datos para simular y probar cambios."],["Cadena típica de un sistema de IA industrial","Sensor → datos → modelo → decisión/acción."]],
+more:[["FIRST Robotics / First LEGO League en España","https://www.firstlegoleague.es/"]]},
+
+{t:"IA para la naturaleza, los animales y la ciencia",z:"Mundo real",tec:["Dormir y moverse también es estudiar","Durante el sueño el cerebro consolida lo aprendido (Diekelmann y Born, 2010). Estudiar hasta las tantas quitando horas de sueño es mal negocio. Y el ejercicio físico mejora la atención y el estado de ánimo: tu deporte no compite con tus notas, las ayuda. Repasa tus tarjetas por la tarde y duerme 8 a 10 horas, lo recomendado a tu edad."],
+b:[["Identificar especies","<b>Merlin</b> (Cornell) reconoce aves por su canto en tiempo real. <b>iNaturalist</b> sugiere la especie de cualquier planta o animal a partir de una foto, y lo más interesante: después <b>la comunidad de naturalistas confirma o corrige</b> la identificación. Es IA + verificación humana, justo lo que aprendiste en la sesión 5. Tus observaciones acaban sirviendo a científicos."],
+["Cámaras trampa y conservación","Proyectos de conservación colocan miles de cámaras en el monte que hacen millones de fotos. Revisarlas a mano llevaría años. Plataformas como Wildlife Insights usan IA para filtrar fotos vacías y clasificar especies, de modo que los biólogos dedican su tiempo a decidir cómo proteger a los animales."],
+["El Nobel de AlphaFold","Las proteínas son las máquinas de la vida y su forma 3D decide cómo funcionan. Predecir esa forma era un problema abierto durante 50 años. AlphaFold, de Google DeepMind, lo resolvió para casi todas las proteínas conocidas, y en 2024 Demis Hassabis y John Jumper recibieron el <b>Premio Nobel de Química</b> (compartido con David Baker, por el diseño de proteínas)."],
+["Tiempo y clima","Modelos como GraphCast (DeepMind, publicado en <i>Science</i> en 2023) aprenden de décadas de datos meteorológicos y hacen predicciones a 10 días en menos de un minuto, con una precisión que en muchas variables supera a los métodos tradicionales. Las agencias meteorológicas ya los combinan con sus modelos físicos."]],
+reto:["Sal a la calle o al campo, haz una foto a una planta, insecto o pájaro y súbela a iNaturalist (o usa Merlin con un canto). Mira qué propone la IA y espera a ver si la comunidad lo confirma.","Pregunta opcional a la IA: «Tengo esta descripción de un ave que he visto: [tamaño, colores, dónde, qué hacía]. ¿Qué especies podrían ser en España y qué rasgos debo mirar para distinguirlas? Indícame una guía de campo fiable para comprobarlo.»"],
+quiz:[["¿Qué hace especial a iNaturalist respecto a solo usar IA?",["Es más rápido","La comunidad de expertos confirma o corrige la identificación de la IA","No usa fotos","Solo funciona con pájaros"],1,"Exacto: IA más verificación humana."],
+["¿Por qué ganó el Nobel AlphaFold?",["Por ganar al Go","Por predecir la estructura 3D de las proteínas","Por pronosticar el tiempo","Por crear un chatbot"],1,"Correcto: Nobel de Química 2024."],
+["Según la investigación sobre el sueño, ¿qué conviene antes de un examen?",["Quedarse toda la noche estudiando","Repasar espaciado y dormir bien para consolidar","Tomar mucha cafeína","No dormir para no olvidar"],1,"Sí: dormir consolida la memoria."]],
+cards:[["¿Qué predice AlphaFold?","La estructura 3D de las proteínas (Nobel de Química 2024)."],["¿Qué combina iNaturalist?","Sugerencia de especie por IA + confirmación de la comunidad de naturalistas."],["¿Por qué dormir bien ayuda a estudiar?","Durante el sueño el cerebro consolida lo aprendido."]],
+more:[["iNaturalist","https://www.inaturalist.org/"],["Nobel de Química 2024 (nota oficial)","https://www.nobelprize.org/prizes/chemistry/2024/press-release/"],["Wildlife Insights","https://www.wildlifeinsights.org/"]]},
+
+{t:"Usar la IA con cabeza: ética, privacidad y seguridad",z:"Mundo real",tec:["Cuidado con la ilusión de saber","Releer y subrayar dan sensación de dominio, pero rinden poco (Dunlosky y col., 2013). Con la IA pasa lo mismo: leer una explicación perfecta te hace sentir que lo entiendes. La prueba real es cerrar la pantalla y explicarlo o resolverlo tú solo. Si no puedes, todavía no lo sabes."],
+b:[["Tus datos","No compartas con un chatbot tu dirección, contraseñas, fotos personales, datos de salud ni información de otras personas. Lo que escribes puede guardarse y, según el servicio, usarse para entrenar modelos (revisa los ajustes de privacidad). En España, por debajo de 14 años hace falta consentimiento de los padres para tratar tus datos, y muchas herramientas de IA exigen tener al menos 13 años y permiso familiar si eres menor de 18: lee sus condiciones."],
+["Deepfakes y respeto","Crear o difundir imágenes, audios o vídeos falsos de una persona sin su consentimiento puede hacer muchísimo daño y en muchos casos es delito, sobre todo si son de contenido sexual o humillante. Si ves algo así de un compañero, no lo reenvíes y avisa a un adulto. Si tienes un problema en Internet, el <b>017</b> de INCIBE es una línea gratuita y confidencial para jóvenes, familias y educadores."],
+["Honestidad académica","Usa la IA para entender, practicar y revisar, y <b>di cuándo la has usado</b> si tu profesor lo pide. Entregar como propio un texto generado es copiar. Y en la universidad y en el trabajo de ingeniero, lo que firmes será tu responsabilidad, no la de la IA."],
+["El panorama grande","<ul><li><b>Sesgos</b>: un modelo entrenado con datos desequilibrados puede tratar peor a ciertos grupos.</li><li><b>Energía</b>: los centros de datos consumieron en torno al 1,5 % de la electricidad mundial en 2024 y la cifra crece (Agencia Internacional de la Energía, 2025). Usa la IA cuando aporte, no por usar.</li><li><b>Leyes</b>: la Unión Europea aprobó el Reglamento de IA (AI Act), que prohíbe algunos usos (como la puntuación social de personas) y exige transparencia, por ejemplo etiquetar los deepfakes.</li><li><b>Personas</b>: un chatbot no es un amigo ni un psicólogo. Si algo te preocupa de verdad, habla con alguien de confianza.</li></ul>"]],
+reto:["Revisa los ajustes de privacidad de la IA que uses (historial, uso de tus conversaciones para entrenar) y decide cómo los quieres. Después pide a la IA un debate a favor y en contra de un uso concreto.","Plantea un debate breve sobre este dilema: «¿Debería un instituto permitir usar IA en los trabajos de tecnología?». Dame 3 argumentos a favor y 3 en contra, cada uno con un ejemplo concreto, y termina con dos preguntas para que yo forme mi propia opinión. No me des tu conclusión."],
+quiz:[["¿Qué dato NO deberías pegar en un chatbot?",["Una duda de física","La contraseña de tu cuenta","Un tema para un debate","Una lista de ejercicios"],1,"Nunca contraseñas ni datos personales sensibles."],
+["¿Qué número gratuito de INCIBE ayuda a jóvenes con problemas en Internet?",["112","017","016","091"],1,"El 017, gratuito y confidencial."],
+["¿Cuál es la mejor prueba de que has entendido algo explicado por la IA?",["Que la explicación te parezca clara","Cerrar la pantalla y explicarlo o resolverlo tú solo","Haberlo leído dos veces","Subrayarlo"],1,"Exacto: la recuperación revela lo que sabes de verdad."]],
+cards:[["¿Qué es un deepfake?","Imagen, audio o vídeo falso generado con IA que imita a una persona real."],["Línea de ayuda de INCIBE en Internet","017, gratuita y confidencial."],["¿Qué regula el AI Act europeo?","Usos de la IA según su riesgo: prohíbe algunos y exige transparencia (p. ej., etiquetar deepfakes)."]],
+more:[["Is4k / 017 de INCIBE","https://www.incibe.es/menores"],["AEPD: guía de privacidad para menores","https://www.aepd.es/areas-de-actuacion/menores"],["AI Act, servicio de la Comisión Europea","https://ai-act-service-desk.ec.europa.eu/"]]},
+
+{t:"Tu ruta: elige tu próxima misión",z:"Tu ruta",tec:["Planifica y autoevalúate","Los estudiantes que planifican, se ponen preguntas y revisan qué les ha funcionado aprenden más (metacognición). Termina el curso con un plan concreto: una ruta, 2 sesiones por semana de 20 minutos y un proyecto que puedas enseñar. Y sigue usando la pestaña Repaso: las tarjetas que dominas volverán cada vez más espaciadas."],
+b:[["Ruta Ingeniería","<ul><li>Crea la cuenta educativa de Autodesk Fusion y diseña una pieza útil para ti (soporte, gancho, pieza de bici).</li><li>Haz un estudio de diseño generativo sencillo con su tutorial oficial.</li><li>Si tienes acceso a una impresora 3D (instituto, biblioteca, makerspace), imprímela.</li></ul>"],
+["Ruta Videojuegos","<ul><li>Aprende lo básico de Python (Kaggle Learn tiene microcursos gratis).</li><li>Prueba Unity ML-Agents: entrena a un personaje para que aprenda a moverse por refuerzo.</li><li>Lee cómo funcionó GT Sophy y explica a un amigo por qué no es lo mismo que la IA de enemigos clásica.</li></ul>"],
+["Ruta Naturaleza y deporte","<ul><li>Haz 20 observaciones en iNaturalist o registra los pájaros de tu barrio con Merlin durante un mes.</li><li>Exporta datos de tu reloj o app deportiva y analízalos con una hoja de cálculo o Python: ¿mejora tu ritmo?</li><li>Entrena en Teachable Machine un clasificador de 3 animales y mide cuántas veces acierta con fotos nuevas.</li></ul>"],
+["Para todos: base sólida","El curso gratuito <b>Elements of AI</b> (Universidad de Helsinki, en español) es el siguiente paso natural. Y no olvides lo más importante para ingeniería mecánica: matemáticas y física de Bachillerato bien sólidas. La IA amplifica lo que sabes; si sabes poco, amplifica poco."]],
+reto:["Elige una ruta y pide a la IA que te ayude a convertirla en un plan de 4 semanas que puedas cumplir. Guárdalo en tu diario de abajo.","Quiero explorar la [ruta Ingeniería / Videojuegos / Naturaleza y deporte] con inteligencia artificial. Tengo 16 años, estoy en 1º de Bachillerato tecnológico y puedo dedicar 2 sesiones de 20 minutos por semana. Hazme un plan de 4 semanas con un objetivo por semana, un recurso gratuito y fiable para cada una (con enlace oficial) y un pequeño proyecto final que pueda enseñar. Pregúntame antes lo que necesites saber."],
+quiz:[["¿Qué técnica usa la pestaña Repaso?",["Releer apuntes","Repaso espaciado con cajas de Leitner","Subrayar","Resúmenes copiados"],1,"Correcto: cada acierto espacia más la siguiente revisión."],
+["¿Cuál es la mejor manera de comprobar una respuesta de IA con datos?",["Preguntarle si está segura","Lectura lateral y llegar a la fuente original","Usar otra IA y dar por bueno si coinciden","Fiarse si suena técnico"],1,"Sí: SIFT y lectura lateral."],
+["En diseño generativo, la decisión final es de…",["La IA","El ingeniero","La impresora 3D","El cliente siempre"],1,"El ingeniero valida y firma."],
+["¿Qué aprendizaje usó GT Sophy?",["Supervisado con fotos","Por refuerzo","No supervisado","Ninguno"],1,"Por refuerzo, jugando millones de vueltas."]],
+cards:[["Siguiente curso gratis recomendado","Elements of AI (Universidad de Helsinki), disponible en español."],["Herramienta para entrenar personajes de videojuego con refuerzo","Unity ML-Agents."],["Metacognición","Planificar, autoevaluarte y revisar qué técnicas te funcionan."]],
+more:[["Kaggle Learn (Python e IA, gratis)","https://www.kaggle.com/learn"],["Unity ML-Agents","https://github.com/Unity-Technologies/ml-agents"],["Elements of AI en español","https://www.elementsofai.com/es/"]]}
+];
+
+const SRC=[
+["Dunlosky, J. y col. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4-58.","https://doi.org/10.1177/1529100612453266"],
+["Roediger, H. L. y Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3), 249-255.","https://doi.org/10.1111/j.1467-9280.2006.01693.x"],
+["Cepeda, N. J. y col. (2006). Distributed practice in verbal recall tasks: a review and quantitative synthesis. Psychological Bulletin, 132(3).","https://doi.org/10.1037/0033-2909.132.3.354"],
+["Rohrer, D. y Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science, 35.","https://doi.org/10.1007/s11251-007-9015-8"],
+["Richland, L. E., Kornell, N. y Kao, L. S. (2009). The pretesting effect. Journal of Experimental Psychology: Applied, 15(3).","https://doi.org/10.1037/a0016496"],
+["Diekelmann, S. y Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11.","https://doi.org/10.1038/nrn2762"],
+["Bastani, H. y col. (2025). Generative AI without guardrails can harm learning. PNAS.","https://doi.org/10.1073/pnas.2422633122"],
+["Wineburg, S. y McGrew, S. (2019). Lateral reading and the nature of expertise. Teachers College Record, 121(11).","https://doi.org/10.1177/016146811912101102"],
+["Caulfield, M. Método SIFT (Check, Please!).","https://hapgood.us/2019/06/19/sift-the-four-moves/"],
+["Wurman, P. R. y col. (2022). Outracing champion Gran Turismo drivers with deep reinforcement learning. Nature, 602.","https://doi.org/10.1038/s41586-021-04357-7"],
+["Ribeiro, M. T., Singh, S. y Guestrin, C. (2016). «Why should I trust you?». KDD 2016.","https://arxiv.org/abs/1602.04938"],
+["Vaswani, A. y col. (2017). Attention is all you need. NeurIPS.","https://arxiv.org/abs/1706.03762"],
+["Lam, R. y col. (2023). Learning skillful medium-range global weather forecasting (GraphCast). Science, 382.","https://doi.org/10.1126/science.adi2336"],
+["Premio Nobel de Química 2024, nota de prensa oficial.","https://www.nobelprize.org/prizes/chemistry/2024/press-release/"],
+["Autodesk. Diseño generativo e IA en Fusion.","https://www.autodesk.com/solutions/generative-design-ai-software"],
+["Cornell Lab of Ornithology. Merlin Bird ID.","https://merlin.allaboutbirds.org/"],
+["Agencia Internacional de la Energía (2025). Energy and AI.","https://www.iea.org/reports/energy-and-ai"],
+["Comisión Europea. AI Act Service Desk (preguntas frecuentes).","https://ai-act-service-desk.ec.europa.eu/en/faq"],
+["INCIBE. Línea de ayuda 017 e Internet Segura for Kids.","https://www.incibe.es/menores"],
+["Ley Orgánica 3/2018 (LOPDGDD), art. 7: consentimiento de menores.","https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673"]
+];
+
+/* ======================= ESTADO ======================= */
+const KEY="misionIA-fede-v1";
+let st={xp:0,done:{},quiz:{},notes:{},pre:"",cards:{},last:null};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const addDays=(s,n)=>{const [y,m,d]=s.split("-").map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const fmt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})};
+const INT=[0,1,3,7,14,30];
+const LV=["Aprendiz","Explorador","Analista","Constructor","Ingeniero IA"];
+const app=document.getElementById("app");
+const toastEl=document.getElementById("toast");
+let tt=null;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)};
+const nDone=()=>Object.keys(st.done).length;
+const nextIdx=()=>{for(let i=0;i<S.length;i++)if(!st.done[i])return i;return -1};
+const dueCards=()=>Object.entries(st.cards).filter(([k,c])=>c.due<=today());
+function addXP(n){st.xp+=n;save();hud();toast("+"+n+" XP")}
+function hud(){const lv=Math.min(4,Math.floor(st.xp/250));document.getElementById("lvlName").textContent=LV[lv];const into=lv===4?250:st.xp%250;document.getElementById("xpFill").style.width=(into/250*100)+"%";document.getElementById("xpNum").textContent=st.xp+" XP"}
+
+/* ======================= MAPA ======================= */
+const P=[[70,300],[170,210],[270,290],[380,200],[480,120],[590,190],[690,280],[790,200],[880,110],[950,250]];
+function mapSVG(){
+  const nx=nextIdx();
+  const path="M"+P.map(p=>p.join(",")).join(" L");
+  const zones=[["Fundamentos",170,370],["Herramientas",430,370],["Ingeniería",640,370],["Mundo real",835,370]];
+  const tree=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-3" y="0" width="6" height="14" fill="#7aa3cf"/><path d="M0,-30 L16,2 L-16,2Z" fill="#2f6aa8"/><path d="M0,-30 L16,2 L0,2Z" fill="#245a92"/></g>`;
+  const gear=(x,y,r)=>{let d="";for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/12;const R=i%1===0?r:r;d+=(i?"L":"M")+(x+Math.cos(a)*(r+9)).toFixed(1)+","+(y+Math.sin(a)*(r+9)).toFixed(1)+"L"+(x+Math.cos(b)*r).toFixed(1)+","+(y+Math.sin(b)*r).toFixed(1)}return `<path d="${d}Z" fill="none" stroke="#7aa3cf" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*0.45}" fill="none" stroke="#7aa3cf" stroke-width="2"/>`};
+  return `<svg class="map" viewBox="0 0 1000 400" role="group" aria-label="Mapa de las 10 sesiones">
+  <path d="M0,330 L90,250 L150,300 L240,200 L330,290 L420,230 L520,300 L600,240 L700,320 L820,230 L1000,320 L1000,400 L0,400Z" fill="#0a2f57"/>
+  <path d="M240,200 L290,250 L260,250Z M820,230 L870,270 L840,270Z" fill="#0d3a6b"/>
+  ${gear(560,70,26)}${gear(620,105,16)}
+  ${tree(850,330)}${tree(880,345)}${tree(915,330)}${tree(22,365)}
+  <circle cx="120" cy="80" r="26" fill="none" stroke="#7aa3cf" stroke-width="2" stroke-dasharray="4 6"/>
+  <path d="M100,80 h40 M120,60 v40" stroke="#7aa3cf" stroke-width="2"/>
+  <path d="${path}" fill="none" stroke="#ffffff55" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+  ${zones.map(z=>`<text x="${z[1]}" y="${z[2]}" fill="#9fc0e6" font-size="18" text-anchor="middle">${z[0]}</text>`).join("")}
+  ${P.map((p,i)=>{const d=st.done[i],n=i===nx;return `<g class="node${n?" next":""}" tabindex="0" role="link" aria-label="Sesión ${i+1}: ${S[i].t}${d?" (completada)":""}" data-go="s${i+1}">
+    ${n?`<circle class="halo" cx="${p[0]}" cy="${p[1]}" r="30" fill="#b6f02a33"/>`:""}
+    <circle cx="${p[0]}" cy="${p[1]+4}" r="24" fill="#05182e"/>
+    <circle class="r" cx="${p[0]}" cy="${p[1]}" r="24" fill="${d?"#b6f02a":n?"#ffffff":"#123f70"}" stroke="${d||n?"#ffffff":"#7aa3cf"}" stroke-width="2"/>
+    <text x="${p[0]}" y="${p[1]+7}" text-anchor="middle" font-size="20" fill="${d?"#1d2a05":n?"#0d3a6b":"#cfe0f5"}">${i+1}</text></g>`}).join("")}
+  <text x="950" y="300" fill="#b6f02a" font-size="16" text-anchor="middle">META</text>
+  </svg>`}
+
+function viewMap(){
+  const nx=nextIdx(),due=dueCards().length;
+  let nextTxt="¡Misión completada! Sigue con el Repaso y elige tu ruta.";
+  if(nx>=0){nextTxt=st.last?`Próxima sesión recomendada: <b style="color:#fff">${fmt(addDays(st.last,2))}</b> (sesión ${nx+1}).`:"Empieza por la sesión 1 cuando tengas 20 minutos tranquilos."}
+  app.innerHTML=`<section class="band hero"><div class="wrap">
+    <h1>Misión IA</h1>
+    <p>Diez sesiones de 20 minutos, una cada dos días, para entender qué es la inteligencia artificial, cómo puede ayudarte a estudiar y qué papel tendrá en tu futuro como ingeniero mecánico. Cada nivel que completas se enciende en el mapa.</p>
+    ${mapSVG()}
+    <div class="stats"><span><b>${nDone()}</b>/10 sesiones</span><span><b>${st.xp}</b> XP</span><span><b>${due}</b> tarjetas para repasar hoy</span></div>
+    <p style="margin-top:12px">${nextTxt}</p>
+    <div class="row" style="margin-top:16px">${nx>=0?`<a class="btn xpb" href="#s${nx+1}" style="text-decoration:none;display:inline-flex;align-items:center">Jugar sesión ${nx+1}</a>`:""}${due?`<a class="btn ghost" href="#repaso" style="text-decoration:none;display:inline-flex;align-items:center;color:#fff;border-color:#ffffff55">Repasar ${due} tarjetas</a>`:""}</div>
+  </div></section>
+  <section class="band"><div class="wrap"><h2>Niveles</h2><div class="grid">
+  ${S.map((s,i)=>`<a class="lvl${st.done[i]?" done":""}" href="#s${i+1}"><span class="tag">${st.done[i]?"✓ Completada":"Sesión "+(i+1)} · ${s.z}</span><b>${s.t}</b><small>Técnica de estudio: ${s.tec[0]}</small></a>`).join("")}
+  </div></div></section>`;
+  app.querySelectorAll(".node").forEach(n=>{const go=()=>location.hash=n.dataset.go;n.addEventListener("click",go);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+
+/* ======================= SESIÓN ======================= */
+let timer=null;
+function warmItems(i){
+  if(i===0)return null;
+  const pool=[];
+  const prev=S[i-1].cards.map(c=>c);
+  pool.push(...prev.slice(0,2));
+  if(i>=2){const j=Math.floor(Math.random()*(i-1));pool.push(S[j].cards[Math.floor(Math.random()*S[j].cards.length)])}
+  return pool;
+}
+function viewSession(i){
+  const s=S[i];clearInterval(timer);
+  const w=warmItems(i);
+  const qs=st.quiz[i]||{};
+  app.innerHTML=`<section class="band shead"><div class="wrap read" style="margin:0 auto">
+    <span class="tag" style="color:#b6f02a">Sesión ${i+1} de 10 · ${s.z}</span>
+    <h1>${s.t}</h1>
+    <div class="meta"><span>≈ 20 minutos</span><span class="row"><button class="btn xpb" id="tBtn">Iniciar 20:00</button><span class="timer" id="tOut" aria-live="off"></span></span></div>
+    <div class="plan" aria-hidden="true"><span style="width:15%;background:#ffb347"></span><span style="width:45%;background:#7aa3cf"></span><span style="width:20%;background:#ff6b4a"></span><span style="width:20%;background:#b6f02a"></span></div>
+    <div class="legend"><span><i style="background:#ffb347"></i>Calentamiento 3 min</span><span><i style="background:#7aa3cf"></i>Contenido 9 min</span><span><i style="background:#ff6b4a"></i>Reto con IA 4 min</span><span><i style="background:#b6f02a"></i>Quiz y diario 4 min</span></div>
+  </div></section>
+  <section class="band"><div class="wrap read" style="margin:0 auto">
+    <div class="box warm"><h3>Calentamiento</h3>
+    ${w?`<p>Intenta responder de memoria antes de abrir cada respuesta. Son preguntas de sesiones anteriores: así practicas el repaso espaciado.</p>${w.map(c=>`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`).join("")}`:`<p>${s.pre}</p><textarea id="pre" aria-label="Tu respuesta previa">${(st.pre||"").replace(/</g,"&lt;")}</textarea><p class="fb">Al final de la sesión 10 volverás a leer lo que escribiste hoy.</p>`}
+    </div>
+    ${s.b.map(b=>`<h3>${b[0]}</h3><div>${/^<(ul|ol)/.test(b[1])?b[1]:"<p>"+b[1]+"</p>"}</div>`).join("")}
+    <div class="box tec"><h3>Técnica de estudio: ${s.tec[0]}</h3><p style="margin:0">${s.tec[1]}</p></div>
+    <div class="box"><h3>Reto con IA</h3><p>${s.reto[0]}</p><div class="prompt" id="pr">${s.reto[1]}</div>
+    <div class="row"><button class="btn ghost" id="copy">Copiar prompt</button><span class="fb" id="cpMsg"></span></div>
+    <p class="fb">Recuerda: no pegues datos personales y comprueba lo que te responda.</p></div>
+    <h2 style="margin-top:36px">Quiz</h2>
+    <div id="quiz">${s.quiz.map((q,k)=>`<div class="qq" data-k="${k}"><p class="q">${k+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div><p class="fb" aria-live="polite"></p></div>`).join("")}</div>
+    <div class="box"><h3>Explícalo con tus palabras</h3><p class="fb" style="margin-top:0">Escribe 3 o 4 frases sobre lo más importante de hoy, sin mirar arriba. Se guarda solo en este navegador.</p><textarea id="note" aria-label="Diario de la sesión">${(st.notes[i]||"").replace(/</g,"&lt;")}</textarea>
+    ${i===9&&st.pre?`<p class="fb"><b>Lo que escribiste en la sesión 1:</b> ${st.pre.replace(/</g,"&lt;")}</p>`:""}</div>
+    <div class="box"><h3>Para profundizar</h3><ul class="src">${s.more.map(m=>`<li><a href="${m[1]}" target="_blank" rel="noopener">${m[0]}</a></li>`).join("")}</ul></div>
+    <div class="row" style="margin:28px 0">
+      <button class="btn xpb" id="fin">${st.done[i]?"Sesión completada ✓":"Completar sesión (+50 XP)"}</button>
+      ${i<9?`<a class="btn ghost" href="#s${i+2}" style="text-decoration:none;display:inline-flex;align-items:center">Siguiente sesión</a>`:""}
+      <a class="btn ghost" href="#mapa" style="text-decoration:none;display:inline-flex;align-items:center">Volver al mapa</a>
+    </div>
+    <p class="fb" id="finMsg">${st.done[i]?"Las tarjetas de esta sesión ya están en tu Repaso.":"Al completarla, sus tarjetas entran en tu Repaso."}</p>
+  </div></section>`;
+  // timer
+  const tBtn=document.getElementById("tBtn"),tOut=document.getElementById("tOut");
+  tBtn.addEventListener("click",()=>{let left=1200;clearInterval(timer);tBtn.textContent="Reiniciar";const tick=()=>{tOut.textContent=Math.floor(left/60)+":"+pad(left%60);if(left--<=0){clearInterval(timer);tOut.textContent="¡Tiempo!"}};tick();timer=setInterval(tick,1000)});
+  // pre & notes
+  const pre=document.getElementById("pre");if(pre)pre.addEventListener("input",()=>{st.pre=pre.value;save()});
+  const note=document.getElementById("note");note.addEventListener("input",()=>{st.notes[i]=note.value;save()});
+  // copy
+  document.getElementById("copy").addEventListener("click",async()=>{const m=document.getElementById("cpMsg");try{await navigator.clipboard.writeText(s.reto[1]);m.textContent="Copiado. Pégalo en tu IA."}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("pr"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);m.textContent="Texto seleccionado: pulsa Ctrl+C o Cmd+C."}});
+  // quiz
+  app.querySelectorAll(".qq").forEach(div=>{
+    const k=+div.dataset.k,q=s.quiz[k],fb=div.querySelector(".fb"),btns=div.querySelectorAll(".opt");
+    const show=(j,first)=>{btns.forEach(b=>{const bj=+b.dataset.j;if(bj===q[2])b.classList.add("right");else if(bj===j)b.classList.add("wrong")});fb.innerHTML=(j===q[2]?"<b style='color:var(--ok)'>¡Correcto!</b> ":"<b style='color:var(--bad)'>No del todo.</b> ")+q[3]};
+    if(qs[k]!==undefined){show(qs[k]);btns.forEach(b=>b.disabled=true)}
+    btns.forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;st.quiz[i]=st.quiz[i]||{};if(st.quiz[i][k]!==undefined)return;st.quiz[i][k]=j;save();show(j);btns.forEach(x=>x.disabled=true);if(j===q[2])addXP(10)}));
+  });
+  // finish
+  document.getElementById("fin").addEventListener("click",()=>{
+    if(st.done[i])return;
+    st.done[i]=today();st.last=today();
+    s.cards.forEach((c,k)=>{const id=i+"-"+k;if(!st.cards[id])st.cards[id]={box:1,due:addDays(today(),1)}});
+    addXP(50);
+    document.getElementById("fin").textContent="Sesión completada ✓";
+    document.getElementById("finMsg").textContent=i<9?`¡Nivel superado! Tus tarjetas están en Repaso. Próxima sesión: ${fmt(addDays(today(),2))}.`:"¡Has completado la Misión IA! Elige tu ruta y sigue repasando.";
+  });
+  window.scrollTo(0,0);
+}
+
+/* ======================= REPASO ======================= */
+let rq=[],rk=0,shown=false;
+function viewReview(){
+  rq=dueCards().map(([k])=>k).sort(()=>Math.random()-.5);rk=0;shown=false;drawReview();
+}
+function drawReview(){
+  const counts=[1,2,3,4,5].map(b=>Object.values(st.cards).filter(c=>c.box===b).length);
+  const total=Object.keys(st.cards).length;
+  let card="";
+  if(!total)card=`<div class="flash"><p class="fq">Todavía no tienes tarjetas.</p><p>Completa la sesión 1 y sus preguntas aparecerán aquí para repasarlas de forma espaciada.</p></div>`;
+  else if(rk>=rq.length){const nx=Object.values(st.cards).map(c=>c.due).sort()[0];card=`<div class="flash"><p class="fq">¡Repaso de hoy terminado!</p><p>Próximas tarjetas: ${fmt(nx)}. Volver mañana 5 minutos vale más que una hora el día antes del examen.</p></div>`}
+  else{const [i,k]=rq[rk].split("-").map(Number),c=S[i].cards[k];
+    card=`<div class="flash"><span class="tag" style="color:#9fc0e6">Tarjeta ${rk+1} de ${rq.length} · Sesión ${i+1} · Caja ${st.cards[rq[rk]].box}</span><p class="fq">${c[0]}</p>${shown?`<p class="fa">${c[1]}</p>`:`<p style="color:#c7d9ef">Respóndela en voz alta o en un papel antes de girarla.</p>`}
+    <div class="row">${shown?`<button class="btn xpb" id="yes">Lo sabía</button><button class="btn ghost" id="no" style="color:#fff;border-color:#ffffff55">No lo sabía</button>`:`<button class="btn xpb" id="show">Mostrar respuesta</button>`}</div></div>`}
+  app.innerHTML=`<section class="band"><div class="wrap read" style="margin:0 auto">
+  <h1>Repaso espaciado</h1>
+  <p>Cada tarjeta vive en una caja. Si la aciertas, sube de caja y vuelve más tarde (1, 3, 7, 14 y 30 días). Si fallas, vuelve a la caja 1. Úsalo 5 minutos los días sin sesión.</p>
+  ${card}
+  <div class="boxes" aria-label="Tarjetas por caja">${counts.map((n,b)=>`<div><b>${n}</b>Caja ${b+1}<br>${INT[b+1]} d</div>`).join("")}</div>
+  </div></section>`;
+  const sh=document.getElementById("show");if(sh)sh.addEventListener("click",()=>{shown=true;drawReview()});
+  const y=document.getElementById("yes"),n=document.getElementById("no");
+  if(y)y.addEventListener("click",()=>grade(true));if(n)n.addEventListener("click",()=>grade(false));
+}
+function grade(ok){const c=st.cards[rq[rk]];if(ok){c.box=Math.min(5,c.box+1);c.due=addDays(today(),INT[c.box]);addXP(5)}else{c.box=1;c.due=addDays(today(),1)}save();rk++;shown=false;drawReview()}
+
+/* ======================= GUÍA Y FUENTES ======================= */
+function viewGuide(){
+  app.innerHTML=`<section class="band"><div class="wrap read" style="margin:0 auto">
+  <h1>Cómo funciona la misión</h1>
+  <p>Este curso está pensado para hacerse en unas tres semanas: <b>una sesión de 20 minutos cada dos días</b>, y los días intermedios, 5 minutos de Repaso. No hace falta saber programar.</p>
+  <h3>Cada sesión tiene cuatro fases</h3>
+  <ol><li><b>Calentamiento</b> (3 min): preguntas de sesiones anteriores, de memoria.</li><li><b>Contenido</b> (9 min): ideas clave con ejemplos de videojuegos, deporte, naturaleza e ingeniería.</li><li><b>Reto con IA</b> (4 min): un prompt listo para copiar en la IA que uses, para practicar algo concreto.</li><li><b>Quiz y diario</b> (4 min): preguntas con explicación y unas frases con tus palabras.</li></ol>
+  <h3>Por qué está montado así</h3>
+  <p>Todo el diseño sigue lo que la investigación en psicología del aprendizaje ha comprobado que funciona: practicar recordando, espaciar los repasos, explicar con tus palabras y mezclar tipos de problemas. Cada sesión te enseña una de estas técnicas para que la uses también en el instituto. Las referencias están en <a href="#fuentes">Fuentes</a>.</p>
+  <div class="box warn"><h3>Tres reglas de oro con la IA</h3><ol style="margin:0"><li>La IA te ayuda a pensar, no piensa por ti.</li><li>Todo dato importante se verifica en una fuente fiable.</li><li>Nada de datos personales, tuyos ni de otros.</li></ol></div>
+  <h3>Tu progreso</h3>
+  <p>Los puntos, el diario y las tarjetas se guardan solo en este navegador y en este dispositivo. Si borras los datos del navegador o cambias de dispositivo, empezarás de cero.</p>
+  <div class="row"><button class="btn ghost" id="reset">Borrar mi progreso</button><span class="fb" id="rMsg"></span></div>
+  </div></section>`;
+  let armed=false;const r=document.getElementById("reset");
+  r.addEventListener("click",()=>{if(!armed){armed=true;r.textContent="Pulsa otra vez para confirmar";document.getElementById("rMsg").textContent="Se borrarán XP, sesiones, diario y tarjetas.";return}
+    st={xp:0,done:{},quiz:{},notes:{},pre:"",cards:{},last:null};save();hud();r.textContent="Progreso borrado";document.getElementById("rMsg").textContent=""});
+}
+function viewSources(){
+  app.innerHTML=`<section class="band"><div class="wrap read" style="margin:0 auto">
+  <h1>Fuentes</h1>
+  <p>Estas son las fuentes en las que se basa el curso. Practica lo de la sesión 5: abre alguna y comprueba que dice lo que el curso afirma. Los enlaces a herramientas y recursos están al final de cada sesión. Revisado en diciembre de 2026.</p>
+  <ol class="src">${SRC.map(s=>`<li>${s[0]} <a href="${s[1]}" target="_blank" rel="noopener">Enlace</a></li>`).join("")}</ol>
+  </div></section>`;
+}
+
+/* ======================= RUTAS ======================= */
+function route(){
+  const h=(location.hash||"#mapa").slice(1);
+  document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  clearInterval(timer);
+  const m=h.match(/^s(\d+)$/);
+  if(m&&+m[1]>=1&&+m[1]<=10)viewSession(+m[1]-1);
+  else if(h==="repaso")viewReview();
+  else if(h==="guia")viewGuide();
+  else if(h==="fuentes")viewSources();
+  else viewMap();
+  if(!m)window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+hud();route();
+}
+</script>
+</body>
+</html>
